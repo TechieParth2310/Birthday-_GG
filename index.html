@@ -362,20 +362,19 @@ img{display:block;}
 }
 #scene5::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(255,200,80,.022) 0,transparent 1px,transparent 30px),repeating-linear-gradient(90deg,rgba(255,200,80,.018) 0,transparent 1px,transparent 30px);pointer-events:none;z-index:0;}
 
-/* s5-inner fills scene absolutely and scrolls internally */
+/* s5-inner: simple absolute fill + scroll */
 #s5-inner{
   position:absolute;
   inset:0;
   z-index:2;
+  overflow-y:scroll;
+  overflow-x:hidden;
+  -webkit-overflow-scrolling:touch;
+  padding:60px 16px 110px;
   display:flex;
   flex-direction:column;
   align-items:center;
   gap:20px;
-  overflow-y:auto;
-  overflow-x:hidden;
-  -webkit-overflow-scrolling:touch;
-  padding:60px 16px 110px;
-  scroll-behavior:smooth;
 }
 
 /* Envelope */
@@ -425,14 +424,14 @@ img{display:block;}
 #letter-paper.show{transform:translateY(0);opacity:1;}
 
 .letter-header{font-family:'Dancing Script',cursive;font-size:clamp(1.6rem,4vw,2.6rem);color:#6B2D0A;margin-bottom:26px;text-align:center;}
-.letter-line{font-family:'Kalam',cursive;font-size:clamp(.9rem,2.2vw,1.12rem);color:#2c1a00;line-height:2.05;opacity:0;transform:translateY(10px);transition:all .5s ease;}
-.letter-line.appear{opacity:1;transform:translateY(0);}
+/* Letter lines always visible — no stagger delay */
+.letter-line{font-family:'Kalam',cursive;font-size:clamp(.9rem,2.2vw,1.12rem);color:#2c1a00;line-height:2.05;}
+.letter-line.appear{/* no-op kept for JS compat */}
 .letter-hl{color:#6B2D0A;font-weight:700;}
 .letter-sender{font-family:'Dancing Script',cursive;font-size:1.25rem;color:#8B0000;margin-top:18px;}
 .letter-div{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(200,160,60,.45),transparent);margin:16px 0;}
 
-#wax-seal{width:52px;height:52px;background:radial-gradient(circle,#dd0000,#880000);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Dancing Script',cursive;font-size:1.5rem;color:#ffd0d0;box-shadow:0 5px 18px rgba(136,0,0,.55),inset 0 -2px 5px rgba(0,0,0,.3);margin:18px auto 0;opacity:0;transform:scale(0);transition:all .6s cubic-bezier(.34,1.56,.64,1);}
-#wax-seal.show{opacity:1;transform:scale(1);}
+#wax-seal{width:52px;height:52px;background:radial-gradient(circle,#dd0000,#880000);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Dancing Script',cursive;font-size:1.5rem;color:#ffd0d0;box-shadow:0 5px 18px rgba(136,0,0,.55),inset 0 -2px 5px rgba(0,0,0,.3);margin:18px auto 0;}
 #s5-next-btn{opacity:0;transition:opacity .7s ease;flex-shrink:0;}
 #s5-next-btn.show{opacity:1;}
 
@@ -892,45 +891,40 @@ function onEnter(i) {
   fn[i] && fn[i]();
 }
 
-// ── AUDIO ─────────────────────────────────────
-let ac = null, masterGain = null, musicOn = false;
-document.getElementById('sound-btn').addEventListener('click', () => musicOn ? stopMusic() : startMusic());
+// ── AUDIO (actual music file) ──────────────────
+const bgAudio = new Audio('JOSH-BRAR-Tere-Bina-Na-Guzara-E-Feat-Kinza-Hashmi-Bunty-Bain.m4a');
+bgAudio.loop = true;
+bgAudio.volume = 0.45;
+let musicOn = false;
+
+document.getElementById('sound-btn').addEventListener('click', () => {
+  if (musicOn) {
+    bgAudio.pause();
+    musicOn = false;
+    document.getElementById('sound-btn').textContent = '🔇';
+  } else {
+    bgAudio.play().catch(() => {});
+    musicOn = true;
+    document.getElementById('sound-btn').textContent = '🔊';
+  }
+});
+
+// Auto-start on first user interaction
+const startOnInteraction = () => {
+  if (!musicOn) {
+    bgAudio.play().then(() => {
+      musicOn = true;
+      document.getElementById('sound-btn').textContent = '🔊';
+    }).catch(() => {});
+  }
+  document.removeEventListener('click', startOnInteraction);
+  document.removeEventListener('touchstart', startOnInteraction);
+};
+document.addEventListener('click', startOnInteraction);
+document.addEventListener('touchstart', startOnInteraction);
 
 function getAC() {
-  if (!ac) ac = new (window.AudioContext || window.webkitAudioContext)();
-  return ac;
-}
-function startMusic() {
-  const a = getAC();
-  if (a.state === 'suspended') a.resume();
-  masterGain = a.createGain();
-  masterGain.gain.value = 0.07;
-  masterGain.connect(a.destination);
-  const notes = [261.6, 329.6, 392, 523.3, 392, 329.6];
-  function loop(t) {
-    notes.forEach((f, i) => {
-      const osc = a.createOscillator(), g = a.createGain();
-      osc.type = 'sine'; osc.frequency.value = f;
-      const st = t + i * 0.55;
-      g.gain.setValueAtTime(0, st);
-      g.gain.linearRampToValueAtTime(0.13, st + 0.06);
-      g.gain.linearRampToValueAtTime(0, st + 0.48);
-      osc.connect(g); g.connect(masterGain);
-      osc.start(st); osc.stop(st + 0.55);
-    });
-    if (musicOn) setTimeout(() => loop(a.currentTime), (notes.length * 0.55 + 1.2) * 1000);
-  }
-  musicOn = true;
-  loop(a.currentTime);
-  document.getElementById('sound-btn').textContent = '🔊';
-}
-function stopMusic() {
-  if (masterGain) {
-    try { masterGain.gain.linearRampToValueAtTime(0, getAC().currentTime + .3); } catch(e){}
-    setTimeout(() => { try { masterGain.disconnect(); } catch(e){} }, 400);
-  }
-  musicOn = false;
-  document.getElementById('sound-btn').textContent = '🔇';
+  return new (window.AudioContext || window.webkitAudioContext)();
 }
 function playBell() {
   const a = getAC();
@@ -1250,14 +1244,17 @@ let s5done = false;
 function initS5() {
   if (s5done) return; s5done = true;
   setTimeout(() => document.getElementById('envelope').classList.add('slide-in'), 250);
-  setTimeout(() => document.getElementById('envelope').classList.add('flap-open'), 1100);
-  setTimeout(() => document.getElementById('letter-paper').classList.add('show'), 1900);
-  setTimeout(() => document.getElementById('letter-candle').classList.add('show'), 2100);
-  const lines = document.querySelectorAll('.letter-line');
-  lines.forEach((l, i) => setTimeout(() => l.classList.add('appear'), 2400 + i * 240));
-  const last = 2400 + lines.length * 240;
-  setTimeout(() => document.getElementById('wax-seal').classList.add('show'), last + 200);
-  setTimeout(() => document.getElementById('s5-next-btn').classList.add('show'), last + 550);
+  setTimeout(() => document.getElementById('envelope').classList.add('flap-open'), 900);
+  setTimeout(() => {
+    // Show letter paper immediately — all content visible at once
+    const lp = document.getElementById('letter-paper');
+    lp.classList.add('show');
+    document.getElementById('letter-candle').classList.add('show');
+    // Mark all lines as appeared
+    document.querySelectorAll('.letter-line').forEach(l => l.classList.add('appear'));
+  }, 1600);
+  setTimeout(() => document.getElementById('wax-seal').classList.add('show'), 2000);
+  setTimeout(() => document.getElementById('s5-next-btn').classList.add('show'), 2400);
 }
 
 // ── SCENE 6 ───────────────────────────────────

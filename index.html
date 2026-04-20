@@ -355,84 +355,38 @@ img{display:block;}
   background:radial-gradient(ellipse at 20% 80%,rgba(255,140,0,.1),transparent 50%),
              radial-gradient(ellipse at 80% 20%,rgba(255,165,0,.07),transparent 50%),
              #0f0c00;
-  /* scene is fixed — do NOT set overflow here */
   overflow:hidden;
   justify-content:flex-start;
   align-items:stretch;
 }
 #scene5::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,rgba(255,200,80,.022) 0,transparent 1px,transparent 30px),repeating-linear-gradient(90deg,rgba(255,200,80,.018) 0,transparent 1px,transparent 30px);pointer-events:none;z-index:0;}
 
-/* s5-inner: simple absolute fill + scroll */
 #s5-inner{
-  position:absolute;
-  inset:0;
-  z-index:2;
-  overflow-y:scroll;
-  overflow-x:hidden;
+  position:absolute;inset:0;z-index:2;
+  overflow-y:scroll;overflow-x:hidden;
   -webkit-overflow-scrolling:touch;
-  padding:60px 16px 110px;
-  display:flex;
-  flex-direction:column;
-  align-items:center;
-  gap:20px;
+  padding:50px 16px 120px;
+  display:flex;flex-direction:column;align-items:center;gap:16px;
 }
 
-/* Envelope */
-#envelope-wrap{width:min(520px,94vw);position:relative;}
-#envelope{
-  width:100%;background:#c49520;border-radius:6px;
-  box-shadow:0 22px 60px rgba(0,0,0,.6);
-  transform:translateY(60px);opacity:0;
-  transition:transform .9s cubic-bezier(.22,1,.36,1),opacity .9s;
-  position:relative;z-index:2;
-}
-#envelope.slide-in{transform:translateY(0);opacity:1;}
-.env-flap{
-  width:0;height:0;
-  border-left:calc(min(520px,94vw)/2) solid transparent;
-  border-right:calc(min(520px,94vw)/2) solid transparent;
-  border-top:130px solid #a07010;
-  transform-origin:top center;
-  transition:transform .9s cubic-bezier(.25,.46,.45,.94);z-index:3;position:relative;
-}
-#envelope.flap-open .env-flap{transform:rotateX(-185deg);}
-.env-body{background:#d4a820;min-height:60px;position:relative;}
-.env-fl,.env-fr{position:absolute;bottom:0;width:0;height:0;}
-.env-fl{left:0;border-bottom:70px solid #a07010;border-right:calc(min(520px,94vw)/2) solid transparent;}
-.env-fr{right:0;border-bottom:70px solid #a07010;border-left:calc(min(520px,94vw)/2) solid transparent;}
-
-/* Letter candle */
-#letter-candle{position:absolute;top:14px;right:16px;display:flex;flex-direction:column;align-items:center;z-index:10;opacity:0;transition:opacity .5s ease 2s;}
-#letter-candle.show{opacity:1;}
-.lc-fl{width:12px;height:20px;background:radial-gradient(ellipse at 50% 80%,#fff,#FFD700,#FF8C00,transparent);border-radius:50% 50% 30% 30%;animation:cFlick .35s ease-in-out infinite alternate;}
-.lc-bd{width:10px;height:40px;background:linear-gradient(#fffde7,#fff176);border-radius:3px;}
-.lc-glow{position:absolute;inset:-20px 0 -20px -20px;background:radial-gradient(circle,rgba(255,200,0,.22),transparent 60%);border-radius:50%;}
-
-/* Letter paper */
 #letter-paper{
-  width:min(520px,94vw);
+  width:min(540px,92vw);
   background:linear-gradient(170deg,#fffef5 0%,#faf8e7 100%);
-  border-radius:4px;
-  padding:36px clamp(20px,5vw,46px) 36px;
-  box-shadow:0 18px 55px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7);
-  position:relative;overflow:hidden;
-  transform:translateY(-16px);opacity:0;
-  transition:all .8s ease .8s;
+  border-radius:8px;
+  padding:32px clamp(18px,5vw,42px) 40px;
+  box-shadow:0 16px 50px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.7);
+  position:relative;
 }
-#letter-paper::before{content:'';position:absolute;inset:0;background-image:repeating-linear-gradient(0deg,transparent 0,transparent 30px,rgba(200,175,90,.18) 30px,rgba(200,175,90,.18) 31px);background-position:0 55px;pointer-events:none;}
-#letter-paper::after{content:'';position:absolute;top:0;left:52px;bottom:0;width:2px;background:rgba(255,140,140,.25);}
-#letter-paper.show{transform:translateY(0);opacity:1;}
+#letter-paper::before{content:'';position:absolute;inset:0;border-radius:8px;background-image:repeating-linear-gradient(0deg,transparent 0,transparent 30px,rgba(200,175,90,.15) 30px,rgba(200,175,90,.15) 31px);background-position:0 55px;pointer-events:none;}
+#letter-paper::after{content:'';position:absolute;top:0;left:48px;bottom:0;width:2px;background:rgba(255,140,140,.2);border-radius:1px;}
 
-.letter-header{font-family:'Dancing Script',cursive;font-size:clamp(1.6rem,4vw,2.6rem);color:#6B2D0A;margin-bottom:26px;text-align:center;}
-/* Letter lines always visible — no stagger delay */
-.letter-line{font-family:'Kalam',cursive;font-size:clamp(.9rem,2.2vw,1.12rem);color:#2c1a00;line-height:2.05;}
-.letter-line.appear{/* no-op kept for JS compat */}
+.letter-header{font-family:'Dancing Script',cursive;font-size:clamp(1.5rem,4vw,2.5rem);color:#6B2D0A;margin-bottom:22px;text-align:center;}
+.letter-line{font-family:'Kalam',cursive;font-size:clamp(.88rem,2.2vw,1.1rem);color:#2c1a00;line-height:2.1;}
 .letter-hl{color:#6B2D0A;font-weight:700;}
-.letter-sender{font-family:'Dancing Script',cursive;font-size:1.25rem;color:#8B0000;margin-top:18px;}
-.letter-div{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(200,160,60,.45),transparent);margin:16px 0;}
-
-#wax-seal{width:52px;height:52px;background:radial-gradient(circle,#dd0000,#880000);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Dancing Script',cursive;font-size:1.5rem;color:#ffd0d0;box-shadow:0 5px 18px rgba(136,0,0,.55),inset 0 -2px 5px rgba(0,0,0,.3);margin:18px auto 0;}
-#s5-next-btn{opacity:0;transition:opacity .7s ease;flex-shrink:0;}
+.letter-sender{font-family:'Dancing Script',cursive;font-size:1.2rem;color:#8B0000;margin-top:16px;}
+.letter-div{width:100%;height:1px;background:linear-gradient(90deg,transparent,rgba(200,160,60,.4),transparent);margin:14px 0;}
+#wax-seal{width:50px;height:50px;background:radial-gradient(circle,#dd0000,#880000);border-radius:50%;display:flex;align-items:center;justify-content:center;font-family:'Dancing Script',cursive;font-size:1.4rem;color:#ffd0d0;box-shadow:0 4px 16px rgba(136,0,0,.5),inset 0 -2px 5px rgba(0,0,0,.3);margin:16px auto 0;}
+#s5-next-btn{opacity:0;transition:opacity .5s ease;flex-shrink:0;margin-top:10px;}
 #s5-next-btn.show{opacity:1;}
 
 /* ════════════════════════════════════════════
@@ -729,25 +683,12 @@ img{display:block;}
 
 <!-- ══════════ SCENE 5 ══════════ -->
 <section class="scene" id="scene5" aria-label="Letter from the Heart">
-
   <div id="s5-inner">
-    <div id="envelope-wrap">
-      <div id="letter-candle" aria-hidden="true">
-        <div class="lc-glow"></div>
-        <div class="lc-fl"></div>
-        <div class="lc-bd"></div>
-      </div>
-      <div id="envelope">
-        <div class="env-flap" aria-hidden="true"></div>
-        <div class="env-body"><div class="env-fl"></div><div class="env-fr"></div></div>
-      </div>
-    </div>
-
     <div id="letter-paper">
       <div class="letter-header">Meri Pyaari Gunduuuu 💛</div>
       <div class="letter-line">Ek zamaana tha jab main soch bhi nahi sakta tha</div>
       <div class="letter-line">ki koi bina reason ke mere saath khada rahega.</div>
-      <div class="letter-line"> </div>
+      <div class="letter-line">&nbsp;</div>
       <div class="letter-line">Jab placements aayi aur sab chale gaye —</div>
       <div class="letter-line">hostel ke woh 4 mahine, anxiety, khamoshi, andheraa.</div>
       <div class="letter-line"><span class="letter-hl">Par tu thi. Bas tu.</span></div>
@@ -778,7 +719,6 @@ img{display:block;}
         <div id="wax-seal">G</div>
       </div>
     </div>
-
     <button id="s5-next-btn" class="glass-btn" onclick="goToScene(5)">The Finale 🌟</button>
   </div>
 </section>
@@ -1243,18 +1183,8 @@ function closeWishModal() {
 let s5done = false;
 function initS5() {
   if (s5done) return; s5done = true;
-  setTimeout(() => document.getElementById('envelope').classList.add('slide-in'), 250);
-  setTimeout(() => document.getElementById('envelope').classList.add('flap-open'), 900);
-  setTimeout(() => {
-    // Show letter paper immediately — all content visible at once
-    const lp = document.getElementById('letter-paper');
-    lp.classList.add('show');
-    document.getElementById('letter-candle').classList.add('show');
-    // Mark all lines as appeared
-    document.querySelectorAll('.letter-line').forEach(l => l.classList.add('appear'));
-  }, 1600);
-  setTimeout(() => document.getElementById('wax-seal').classList.add('show'), 2000);
-  setTimeout(() => document.getElementById('s5-next-btn').classList.add('show'), 2400);
+  // Letter is directly visible — just show the next button
+  setTimeout(() => document.getElementById('s5-next-btn').classList.add('show'), 1000);
 }
 
 // ── SCENE 6 ───────────────────────────────────
